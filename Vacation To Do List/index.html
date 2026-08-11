@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vacation Trip Planner</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe, #f0fdf4);
+      min-height: 100vh;
+      color: #172033;
+    }
+
+    .container {
+      width: min(1100px, 94%);
+      margin: 30px auto;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      padding: 35px;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(37, 99, 235, 0.25);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: 34px;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      opacity: 0.9;
+      margin-bottom: 25px;
+    }
+
+    .trip-info {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .trip-info input {
+      border: none;
+      outline: none;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 15px;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      background: white;
+      padding: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+    }
+
+    .stat span {
+      display: block;
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 7px;
+    }
+
+    .stat strong {
+      font-size: 27px;
+    }
+
+    /* Progress */
+    .progress-box {
+      background: white;
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .progress {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      transition: 0.3s;
+    }
+
+    /* Controls */
+    .controls {
+      background: white;
+      padding: 18px;
+      border-radius: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+    }
+
+    .controls input,
+    .controls select {
+      padding: 12px;
+      border: 1px solid #dbe3ef;
+      border-radius: 10px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .add-btn {
+      background: #2563eb;
+      color: white;
+    }
+
+    .clear-btn {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* Task list */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task {
+      background: white;
+      border-radius: 17px;
+      padding: 17px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 7px 22px rgba(0,0,0,0.06);
+      cursor: grab;
+      border-left: 5px solid #94a3b8;
+    }
+
+    .task:active {
+      cursor: grabbing;
+    }
+
+    .task.high {
+      border-left-color: #ef4444;
+    }
+
+    .task.medium {
+      border-left-color: #f59e0b;
+    }
+
+    .task.low {
+      border-left-color: #22c55e;
+    }
+
+    .check {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: #2563eb;
+      flex-shrink: 0;
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 7px;
+      word-break: break-word;
+    }
+
+    .completed .task-title {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .task-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .badge.high {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .badge.medium {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .badge.low {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .edit {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .delete {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .empty {
+      background: white;
+      padding: 50px;
+      text-align: center;
+      border-radius: 18px;
+      color: #64748b;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(500px, 100%);
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+    }
+
+    .modal h2 {
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dbe3ef;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .cancel {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .save {
+      background: #2563eb;
+      color: white;
+    }
+
+    /* Mobile */
+    @media (max-width: 700px) {
+      .hero h1 {
+        font-size: 27px;
+      }
+
+      .trip-info {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .task {
+        align-items: flex-start;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>✈️ Vacation Trip Planner</h1>
+      <p>Plan your trip and manage everything with an easy To-Do List.</p>
+
+      <div class="trip-info">
+        <input
+          type="text"
+          id="destination"
+          placeholder="📍 Destination"
+        />
+
+        <input
+          type="date"
+          id="startDate"
+        />
+
+        <input
+          type="date"
+          id="endDate"
+        />
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats">
+
+      <div class="stat">
+        <span>Total Tasks</span>
+        <strong id="totalTasks">0</strong>
+      </div>
+
+      <div class="stat">
+        <span>Completed</span>
+        <strong id="completedTasks">0</strong>
+      </div>
+
+      <div class="stat">
+        <span>Pending</span>
+        <strong id="pendingTasks">0</strong>
+      </div>
+
+      <div class="stat">
+        <span>High Priority</span>
+        <strong id="highTasks">0</strong>
+      </div>
+
+    </section>
+
+    <!-- Progress -->
+    <section class="progress-box">
+
+      <div class="progress-header">
+        <span>Trip Planning Progress</span>
+        <span id="progressText">0%</span>
+      </div>
+
+      <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+    </section>
+
+    <!-- Controls -->
+    <section class="controls">
+
+      <input
+        class="search"
+        type="text"
+        id="search"
+        placeholder="🔍 Search tasks..."
+      />
+
+      <select id="filter">
+        <option value="all">All Tasks</option>
+        <option value="pending">Pending</option>
+        <option value="completed">Completed</option>
+      </select>
+
+      <select id="categoryFilter">
+        <option value="all">All Categories</option>
+        <option value="Travel">Travel</option>
+        <option value="Hotel">Hotel</option>
+        <option value="Food">Food</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Packing">Packing</option>
+        <option value="Documents">Documents</option>
+        <option value="Places">Places</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <button class="add-btn" onclick="openAddModal()">
+        + Add Task
+      </button>
+
+      <button class="clear-btn" onclick="clearCompleted()">
+        Clear Completed
+      </button>
+
+    </section>
+
+    <!-- Tasks -->
+    <section id="taskList" class="task-list"></section>
+
+  </div>
+
+
+  <!-- Modal -->
+  <div class="modal-bg" id="modalBg">
+
+    <div class="modal">
+
+      <h2 id="modalTitle">Add Task</h2>
+
+      <div class="form-group">
+        <label>Task Name</label>
+        <input
+          type="text"
+          id="taskTitle"
+          placeholder="Example: Book flight tickets"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select id="taskCategory">
+          <option value="Travel">Travel</option>
+          <option value="Hotel">Hotel</option>
+          <option value="Food">Food</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Packing">Packing</option>
+          <option value="Documents">Documents</option>
+          <option value="Places">Places</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="taskPriority">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="taskDate" />
+      </div>
+
+      <div class="modal-buttons">
+
+        <button
+          class="cancel"
+          onclick="closeModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          class="save"
+          onclick="saveTask()"
+        >
+          Save Task
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    /* ============================
+       DATA
+    ============================ */
+
+    let tasks = JSON.parse(
+      localStorage.getItem("vacationTasks")
+    ) || [];
+
+    let editingId = null;
+
+    const destination =
+      document.getElementById("destination");
+
+    const startDate =
+      document.getElementById("startDate");
+
+    const endDate =
+      document.getElementById("endDate");
+
+
+    /* ============================
+       TRIP INFO STORAGE
+    ============================ */
+
+    const tripInfo =
+      JSON.parse(
+        localStorage.getItem("tripInfo")
+      ) || {};
+
+    destination.value = tripInfo.destination || "";
+    startDate.value = tripInfo.startDate || "";
+    endDate.value = tripInfo.endDate || "";
+
+
+    function saveTripInfo() {
+
+      localStorage.setItem(
+        "tripInfo",
+        JSON.stringify({
+          destination: destination.value,
+          startDate: startDate.value,
+          endDate: endDate.value
+        })
+      );
+
+    }
+
+
+    destination.addEventListener(
+      "input",
+      saveTripInfo
+    );
+
+    startDate.addEventListener(
+      "change",
+      saveTripInfo
+    );
+
+    endDate.addEventListener(
+      "change",
+      saveTripInfo
+    );
+
+
+    /* ============================
+       MODAL
+    ============================ */
+
+    function openAddModal() {
+
+      editingId = null;
+
+      document.getElementById(
+        "modalTitle"
+      ).textContent = "Add Task";
+
+      document.getElementById(
+        "taskTitle"
+      ).value = "";
+
+      document.getElementById(
+        "taskCategory"
+      ).value = "Travel";
+
+      document.getElementById(
+        "taskPriority"
+      ).value = "medium";
+
+      document.getElementById(
+        "taskDate"
+      ).value = "";
+
+      document.getElementById(
+        "modalBg"
+      ).classList.add("show");
+
+      document.getElementById(
+        "taskTitle"
+      ).focus();
+
+    }
+
+
+    function closeModal() {
+
+      document.getElementById(
+        "modalBg"
+      ).classList.remove("show");
+
+      editingId = null;
+
+    }
+
+
+    /* ============================
+       ADD / EDIT TASK
+    ============================ */
+
+    function saveTask() {
+
+      const title =
+        document.getElementById(
+          "taskTitle"
+        ).value.trim();
+
+      const category =
+        document.getElementById(
+          "taskCategory"
+        ).value;
+
+      const priority =
+        document.getElementById(
+          "taskPriority"
+        ).value;
+
+      const date =
+        document.getElementById(
+          "taskDate"
+        ).value;
+
+
+      if (!title) {
+
+        alert("Please enter a task name.");
+
+        return;
+
+      }
+
+
+      // EDIT
+      if (editingId !== null) {
+
+        const task =
+          tasks.find(
+            t => t.id === editingId
+          );
+
+        if (task) {
+
+          task.title = title;
+          task.category = category;
+          task.priority = priority;
+          task.date = date;
+
+        }
+
+      }
+
+      // ADD
+      else {
+
+        tasks.push({
+
+          id: Date.now(),
+
+          title,
+
+          category,
+
+          priority,
+
+          date,
+
+          completed: false
+
+        });
+
+      }
+
+
+      saveTasks();
+
+      closeModal();
+
+      renderTasks();
+
+    }
+
+
+    /* ============================
+       EDIT
+    ============================ */
+
+    function editTask(id) {
+
+      const task =
+        tasks.find(
+          t => t.id === id
+        );
+
+      if (!task) return;
+
+      editingId = id;
+
+      document.getElementById(
+        "modalTitle"
+      ).textContent = "Edit Task";
+
+      document.getElementById(
+        "taskTitle"
+      ).value = task.title;
+
+      document.getElementById(
+        "taskCategory"
+      ).value = task.category;
+
+      document.getElementById(
+        "taskPriority"
+      ).value = task.priority;
+
+      document.getElementById(
+        "taskDate"
+      ).value = task.date || "";
+
+      document.getElementById(
+        "modalBg"
+      ).classList.add("show");
+
+    }
+
+
+    /* ============================
+       DELETE
+    ============================ */
+
+    function deleteTask(id) {
+
+      const confirmDelete =
+        confirm(
+          "Delete this task?"
+        );
+
+      if (!confirmDelete) return;
+
+      tasks =
+        tasks.filter(
+          task => task.id !== id
+        );
+
+      saveTasks();
+
+      renderTasks();
+
+    }
+
+
+    /* ============================
+       COMPLETE
+    ============================ */
+
+    function toggleTask(id) {
+
+      const task =
+        tasks.find(
+          t => t.id === id
+        );
+
+      if (!task) return;
+
+      task.completed =
+        !task.completed;
+
+      saveTasks();
+
+      renderTasks();
+
+    }
+
+
+    /* ============================
+       CLEAR COMPLETED
+    ============================ */
+
+    function clearCompleted() {
+
+      const completed =
+        tasks.filter(
+          task => task.completed
+        );
+
+      if (completed.length === 0) {
+
+        alert(
+          "No completed tasks."
+        );
+
+        return;
+
+      }
+
+
+      if (
+        !confirm(
+          "Remove all completed tasks?"
+        )
+      ) return;
+
+
+      tasks =
+        tasks.filter(
+          task => !task.completed
+        );
+
+      saveTasks();
+
+      renderTasks();
+
+    }
+
+
+    /* ============================
+       LOCAL STORAGE
+    ============================ */
+
+    function saveTasks() {
+
+      localStorage.setItem(
+        "vacationTasks",
+        JSON.stringify(tasks)
+      );
+
+    }
+
+
+    /* ============================
+       FORMAT DATE
+    ============================ */
+
+    function formatDate(date) {
+
+      if (!date) return "No due date";
+
+      const d =
+        new Date(date + "T00:00:00");
+
+      return d.toLocaleDateString(
+        "en-IN",
+        {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        }
+      );
+
+    }
+
+
+    /* ============================
+       RENDER
+    ============================ */
+
+    function renderTasks() {
+
+      const list =
+        document.getElementById(
+          "taskList"
+        );
+
+      const search =
+        document.getElementById(
+          "search"
+        ).value.toLowerCase();
+
+      const filter =
+        document.getElementById(
+          "filter"
+        ).value;
+
+      const category =
+        document.getElementById(
+          "categoryFilter"
+        ).value;
+
+
+      let filtered =
+        tasks.filter(task => {
+
+          const matchesSearch =
+            task.title
+              .toLowerCase()
+              .includes(search);
+
+          const matchesFilter =
+            filter === "all" ||
+            (filter === "completed" &&
+              task.completed) ||
+            (filter === "pending" &&
+              !task.completed);
+
+          const matchesCategory =
+            category === "all" ||
+            task.category === category;
+
+          return (
+            matchesSearch &&
+            matchesFilter &&
+            matchesCategory
+          );
+
+        });
+
+
+      if (filtered.length === 0) {
+
+        list.innerHTML = `
+          <div class="empty">
+            <div style="font-size:45px;">🏝️</div>
+            <h3>No tasks found</h3>
+            <p>Add a task to start planning your vacation.</p>
+          </div>
+        `;
+
+      }
+
+      else {
+
+        list.innerHTML =
+          filtered.map(task => `
+
+          <div
+            class="task ${task.priority}
+              ${task.completed ? "completed" : ""}"
+            draggable="true"
+            data-id="${task.id}"
+            ondragstart="dragStart(event)"
+            ondragover="dragOver(event)"
+            ondrop="dropTask(event)"
+          >
+
+            <input
+              class="check"
+              type="checkbox"
+              ${task.completed ? "checked" : ""}
+              onchange="toggleTask(${task.id})"
+            />
+
+            <div class="task-content">
+
+              <div class="task-title">
+                ${escapeHTML(task.title)}
+              </div>
+
+              <div class="task-meta">
+
+                <span class="badge">
+                  🏷️ ${escapeHTML(task.category)}
+                </span>
+
+                <span class="badge ${task.priority}">
+                  ${
+                    task.priority === "high"
+                      ? "🔴 High"
+                      : task.priority === "medium"
+                      ? "🟡 Medium"
+                      : "🟢 Low"
+                  }
+                </span>
+
+                <span class="badge">
+                  📅 ${formatDate(task.date)}
+                </span>
+
+              </div>
+
+            </div>
+
+            <div class="actions">
+
+              <button
+                class="edit"
+                onclick="editTask(${task.id})"
+              >
+                ✏️
+              </button>
+
+              <button
+                class="delete"
+                onclick="deleteTask(${task.id})"
+              >
+                🗑️
+              </button>
+
+            </div>
+
+          </div>
+
+        `).join("");
+
+      }
+
+
+      updateStats();
+
+    }
+
+
+    /* ============================
+       ESCAPE HTML
+    ============================ */
+
+    function escapeHTML(text) {
+
+      const div =
+        document.createElement("div");
+
+      div.textContent = text;
+
+      return div.innerHTML;
+
+    }
+
+
+    /* ============================
+       STATISTICS
+    ============================ */
+
+    function updateStats() {
+
+      const total =
+        tasks.length;
+
+      const completed =
+        tasks.filter(
+          t => t.completed
+        ).length;
+
+      const pending =
+        total - completed;
+
+      const high =
+        tasks.filter(
+          t =>
+            t.priority === "high" &&
+            !t.completed
+        ).length;
+
+      const progress =
+        total === 0
+          ? 0
+          : Math.round(
+              (completed / total) * 100
+            );
+
+
+      document.getElementById(
+        "totalTasks"
+      ).textContent = total;
+
+      document.getElementById(
+        "completedTasks"
+      ).textContent = completed;
+
+      document.getElementById(
+        "pendingTasks"
+      ).textContent = pending;
+
+      document.getElementById(
+        "highTasks"
+      ).textContent = high;
+
+      document.getElementById(
+        "progressText"
+      ).textContent =
+        progress + "%";
+
+      document.getElementById(
+        "progressBar"
+      ).style.width =
+        progress + "%";
+
+    }
+
+
+    /* ============================
+       DRAG & DROP
+    ============================ */
+
+    let draggedId = null;
+
+
+    function dragStart(event) {
+
+      draggedId =
+        Number(
+          event.currentTarget
+            .dataset.id
+        );
+
+      event.currentTarget.style.opacity =
+        "0.5";
+
+    }
+
+
+    function dragOver(event) {
+
+      event.preventDefault();
+
+    }
+
+
+    function dropTask(event) {
+
+      event.preventDefault();
+
+      const target =
+        event.currentTarget;
+
+      target.style.opacity = "1";
+
+      const targetId =
+        Number(
+          target.dataset.id
+        );
+
+
+      if (
+        draggedId === null ||
+        draggedId === targetId
+      ) return;
+
+
+      const draggedIndex =
+        tasks.findIndex(
+          t => t.id === draggedId
+        );
+
+      const targetIndex =
+        tasks.findIndex(
+          t => t.id === targetId
+        );
+
+
+      if (
+        draggedIndex === -1 ||
+        targetIndex === -1
+      ) return;
+
+
+      const [draggedTask] =
+        tasks.splice(
+          draggedIndex,
+          1
+        );
+
+
+      tasks.splice(
+        targetIndex,
+        0,
+        draggedTask
+      );
+
+
+      saveTasks();
+
+      renderTasks();
+
+      draggedId = null;
+
+    }
+
+
+    /* ============================
+       SEARCH / FILTER
+    ============================ */
+
+    document.getElementById(
+      "search"
+    ).addEventListener(
+      "input",
+      renderTasks
+    );
+
+
+    document.getElementById(
+      "filter"
+    ).addEventListener(
+      "change",
+      renderTasks
+    );
+
+
+    document.getElementById(
+      "categoryFilter"
+    ).addEventListener(
+      "change",
+      renderTasks
+    );
+
+
+    /* ============================
+       CLOSE MODAL OUTSIDE CLICK
+    ============================ */
+
+    document.getElementById(
+      "modalBg"
+    ).addEventListener(
+      "click",
+      function(event) {
+
+        if (
+          event.target === this
+        ) {
+          closeModal();
+        }
+
+      }
+    );
+
+
+    /* ============================
+       ENTER KEY
+    ============================ */
+
+    document.getElementById(
+      "taskTitle"
+    ).addEventListener(
+      "keydown",
+      function(event) {
+
+        if (
+          event.key === "Enter"
+        ) {
+          saveTask();
+        }
+
+        if (
+          event.key === "Escape"
+        ) {
+          closeModal();
+        }
+
+      }
+    );
+
+
+    /* ============================
+       DEFAULT TASKS
+    ============================ */
+
+    if (tasks.length === 0) {
+
+      tasks = [
+
+        {
+          id: 1,
+          title: "Book flight tickets",
+          category: "Travel",
+          priority: "high",
+          date: "",
+          completed: false
+        },
+
+        {
+          id: 2,
+          title: "Book hotel",
+          category: "Hotel",
+          priority: "high",
+          date: "",
+          completed: false
+        },
+
+        {
+          id: 3,
+          title: "Prepare travel documents",
+          category: "Documents",
+          priority: "medium",
+          date: "",
+          completed: false
+        },
+
+        {
+          id: 4,
+          title: "Make packing checklist",
+          category: "Packing",
+          priority: "medium",
+          date: "",
+          completed: false
+        }
+
+      ];
+
+      saveTasks();
+
+    }
+
+
+    /* ============================
+       INITIAL LOAD
+    ============================ */
+
+    renderTasks();
+
+  </script>
+
+</body>
+</html>
